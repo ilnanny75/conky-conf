@@ -1,43 +1,29 @@
 #!/bin/bash
 #============================================================================
-# Script di Setup e Avvio Diretto (Universale) - 2026
+# Script di Setup e Avvio Diretto (XFCE Native) - 2026
 #============================================================================
 
-# 1. Definizione percorsi usando la variabile HOME
-REPO_DIR=~/conkyconf
+REPO_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 CONF_DIR=~/.config/conky
 
-echo "🚀 Inizio configurazione di Conky per l'utente: $USER"
+echo "🚀 Configurazione Conky per XFCE..."
 
-# 2. Creazione cartella di destinazione
-if [ ! -d "$CONF_DIR" ]; then
-    echo "📂 Creazione cartella $CONF_DIR..."
-    mkdir -p "$CONF_DIR"
-fi
+# 1. Cartelle e Copia
+mkdir -p "$CONF_DIR"
+cp "$REPO_DIR/conky.conf" "$CONF_DIR/conky.conf"
 
-# 3. Copia del file (Copia fisica per Git)
-if [ -f "$REPO_DIR/conky.conf" ]; then
-    echo "💾 Copia di conky.conf in $CONF_DIR..."
-    cp "$REPO_DIR/conky.conf" "$CONF_DIR/conky.conf"
-else
-    echo "⚠️ Errore: Assicurati di aver clonato il repo in ~/conkyconf"
-    exit 1
-fi
-
-# 4. Pulizia e Avvio Picom
+# 2. Pulizia
 pkill -9 conky
-if ! pgrep -x "picom" > /dev/null; then
-    picom -b &
-    sleep 1
-fi
+sleep 1
 
-# 5. Avvio Conky
+# 3. Avvio (Senza Picom, usiamo il compositore di XFCE)
 echo "✨ Avvio Conky..."
 conky -c "$CONF_DIR/conky.conf" &> /dev/null &
 
-# 6. Refresh Desktop
+# 4. Refresh forzato
 sleep 2
 xfdesktop --reload
 
-echo "✅ Completato correttamente!"
+echo "✅ Completato! Se non vedi trasparenza, controlla:"
+echo "Impostazioni -> Regolatore del gestore delle finestre -> Compositore"
 exit
